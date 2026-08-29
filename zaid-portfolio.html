@@ -1,0 +1,1680 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hooked Clips Studio — Short-Form Retention Editor</title>
+
+<meta name="description" content="Zaid edits short-form video for coaches, creators, and business owners who need viewers to keep watching.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="shortcut icon" href="assets/Logo/logo.ico" type="image/x-icon">
+<link rel="icon" href="assets/Logo/logo.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="assets/Logo/logo.ico">
+<link rel="icon" href="./assets/Logo/logo.ico" type="image/png" sizes="256x256">
+<link rel="apple-touch-icon" href="./assets/Logo/logo.ico" sizes="180x180">
+<link rel="apple-touch-icon" href="./assets/Logo/logo.ico" sizes="192x192">
+
+<style>
+:root{
+  --bg:#0A0C10;
+  --bg-alt:#0D1016;
+  --surface:rgba(255,255,255,0.035);
+  --surface-strong:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.09);
+  --border-strong:rgba(255,255,255,0.2);
+  --text:#E9EBF1;
+  --text-dim:#8B93A3;
+  --text-faint:#5B6472;
+  --cyan:#3ED9FF;
+  --magenta:#FF3E9A;
+  --gradient:linear-gradient(90deg,var(--cyan),var(--magenta));
+  --gray-line:#4B5563;
+  --radius:18px;
+  --maxw:1180px;
+  --nav-h:76px;
+}
+
+*,*::before,*::after{
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+h1,h2,h3{
+  font-family:'Bricolage Grotesque',system-ui,sans-serif;
+  margin:0;
+  line-height:1.1;
+  letter-spacing:-0.02em;
+}
+
+p{
+  margin:0;
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+img,video{
+  max-width:100%;
+  display:block;
+}
+
+button{
+  font-family:inherit;
+}
+
+::selection{
+  background:var(--magenta);
+  color:#0A0C10;
+}
+
+:focus-visible{
+  outline:2px solid var(--cyan);
+  outline-offset:3px;
+  border-radius:4px;
+}
+
+.section-inner{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:0 32px;
+}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--cyan);
+  margin-bottom:16px;
+  display:block;
+}
+
+.h1{
+  font-size:clamp(34px,5vw,58px);
+  font-weight:600;
+}
+
+.h2{
+  font-size:clamp(26px,3.4vw,38px);
+  font-weight:600;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px 26px;
+  border-radius:999px;
+  font-weight:500;
+  font-size:15px;
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    background .25s ease,
+    color .25s ease;
+  white-space:nowrap;
+}
+
+.btn-primary{
+  background:var(--gradient);
+  color:#05060A;
+  font-weight:600;
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 30px -8px rgba(255,62,154,0.45);
+}
+
+.btn-ghost{
+  border:1px solid var(--border-strong);
+  color:var(--text);
+  background:transparent;
+}
+
+.btn-ghost:hover{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  transform:translateY(-2px);
+}
+
+.reveal{
+  opacity:0;
+  transform:translateY(22px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+
+.reveal.is-visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* NAV */
+
+.nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:var(--nav-h);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  background:rgba(10,12,16,0.4);
+  backdrop-filter:blur(0px);
+  border-bottom:1px solid transparent;
+  transition:
+    background .3s ease,
+    border-color .3s ease,
+    backdrop-filter .3s ease;
+}
+
+.nav.scrolled{
+  background:rgba(10,12,16,0.75);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+
+.nav-inner{
+  max-width:var(--maxw);
+  margin:0 auto;
+  width:100%;
+  padding:0 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo{
+  display:flex;
+  align-items:center;
+  height:44px;
+  transition:opacity .2s ease, transform .2s ease;
+}
+
+.logo img{
+  max-height:55px;
+  width:auto;
+  display:block;
+}
+
+.logo:hover img{
+  opacity:0.8;
+  transform:scale(1.05);
+}
+
+.logo-dot{
+  display:none;
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:36px;
+}
+
+.nav-links a{
+  font-size:14.5px;
+  color:var(--text-dim);
+  transition:color .2s ease;
+}
+
+.nav-links a:hover{
+  color:var(--text);
+}
+
+.nav-cta{
+  padding:10px 20px;
+  border-radius:999px;
+  border:1px solid var(--border-strong);
+  color:var(--text) !important;
+}
+
+.nav-cta:hover{
+  border-color:var(--cyan);
+  color:var(--cyan) !important;
+}
+
+.nav-toggle{
+  display:none;
+  flex-direction:column;
+  gap:5px;
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:8px;
+}
+
+.nav-toggle span{
+  width:22px;
+  height:2px;
+  background:var(--text);
+  transition:transform .25s ease, opacity .25s ease;
+}
+
+.nav-toggle.active span:nth-child(1){
+  transform:translateY(7px) rotate(45deg);
+}
+
+.nav-toggle.active span:nth-child(2){
+  opacity:0;
+}
+
+.nav-toggle.active span:nth-child(3){
+  transform:translateY(-7px) rotate(-45deg);
+}
+
+/* HERO */
+
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding-top:var(--nav-h);
+  position:relative;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(
+      ellipse 60% 50% at 75% 30%,
+      rgba(62,217,255,0.08),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at 15% 70%,
+      rgba(255,62,154,0.07),
+      transparent 60%
+    );
+  pointer-events:none;
+}
+
+.hero-inner{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:60px 32px;
+  display:grid;
+  grid-template-columns:1.05fr 0.95fr;
+  gap:60px;
+  align-items:center;
+  position:relative;
+}
+
+.hero-sub{
+  margin-top:22px;
+  font-size:17px;
+  line-height:1.65;
+  color:var(--text-dim);
+  max-width:480px;
+}
+
+.hero-actions{
+  margin-top:34px;
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.hero-chart{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:28px 22px 20px;
+}
+
+.hero-chart svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+
+.axis-line{
+  stroke:var(--border-strong);
+  stroke-width:1;
+}
+
+.axis-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  fill:var(--text-faint);
+}
+
+.avg-line{
+  stroke:var(--gray-line);
+  stroke-width:2;
+  stroke-dasharray:5 5;
+  opacity:0;
+  transition:opacity 1.2s ease .3s;
+}
+
+.edit-line{
+  stroke:url(#editGrad);
+  stroke-width:3;
+  stroke-linecap:round;
+}
+
+.hook-dot{
+  fill:var(--cyan);
+}
+
+.hook-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  fill:var(--text-dim);
+}
+
+.chart-legend{
+  display:flex;
+  gap:22px;
+  flex-wrap:wrap;
+  margin-top:6px;
+  font-size:12.5px;
+  color:var(--text-dim);
+}
+
+.chart-legend span{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  display:inline-block;
+}
+
+.dot-avg{
+  background:var(--gray-line);
+}
+
+.dot-edit{
+  background:linear-gradient(90deg,var(--cyan),var(--magenta));
+}
+
+.chart-caption{
+  margin-top:12px;
+  font-size:12px;
+  color:var(--text-faint);
+  font-style:italic;
+}
+
+/* SECTIONS */
+
+section{
+  padding:110px 0;
+}
+
+.work,
+.process,
+.toolkit,
+.about{
+  border-top:1px solid var(--border);
+}
+
+/* WORK */
+
+.work-grid{
+  margin-top:48px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:28px;
+}
+
+.project-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  cursor:pointer;
+  transition:
+    transform .35s ease,
+    border-color .35s ease,
+    box-shadow .35s ease;
+}
+
+.project-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--border-strong);
+  box-shadow:0 20px 40px -20px rgba(0,0,0,0.6);
+}
+
+.project-media{
+  position:relative;
+  aspect-ratio:9/16;
+  background:linear-gradient(160deg,#161A22,#0D1016);
+  overflow:hidden;
+}
+
+.project-video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+}
+
+.media-fallback{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:linear-gradient(
+    160deg,
+    rgba(62,217,255,0.10),
+    rgba(255,62,154,0.10)
+  );
+  opacity:0;
+  transition:opacity .3s ease;
+  pointer-events:none;
+}
+
+.project-media.no-video .media-fallback{
+  opacity:1;
+}
+
+.project-media.no-video .project-video{
+  display:none;
+}
+
+.play-icon{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:1px solid var(--border-strong);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  color:var(--text);
+  background:rgba(255,255,255,0.05);
+}
+
+.fallback-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--text-dim);
+}
+
+.project-info{
+  padding:20px 20px 24px;
+}
+
+.tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--magenta);
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+}
+
+.project-info h3{
+  font-size:18px;
+  font-weight:600;
+  margin-top:10px;
+}
+
+.project-info p{
+  margin-top:8px;
+  font-size:14px;
+  line-height:1.55;
+  color:var(--text-dim);
+}
+
+.project-tags{
+  margin-top:14px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.project-tags span{
+  font-size:11px;
+  padding:5px 10px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  color:var(--text-faint);
+}
+
+/* PROCESS */
+
+.process-grid{
+  margin-top:56px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:24px;
+  position:relative;
+}
+
+.process-grid::before{
+  content:"";
+  position:absolute;
+  top:14px;
+  left:0;
+  right:0;
+  height:1px;
+  background:repeating-linear-gradient(
+    90deg,
+    var(--border-strong) 0 8px,
+    transparent 8px 16px
+  );
+  z-index:0;
+}
+
+.process-step{
+  position:relative;
+  z-index:1;
+}
+
+.step-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--cyan);
+  background:var(--bg);
+  padding:4px 8px;
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  display:inline-block;
+}
+
+.process-step h3{
+  font-size:16px;
+  margin-top:16px;
+  font-weight:600;
+}
+
+.process-step p{
+  margin-top:8px;
+  font-size:13.5px;
+  line-height:1.55;
+  color:var(--text-dim);
+}
+
+/* TOOLKIT */
+
+.chip-row{
+  margin-top:36px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.chip{
+  font-size:13.5px;
+  padding:10px 18px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--text-dim);
+  transition:border-color .25s ease, color .25s ease;
+}
+
+.chip:hover{
+  border-color:var(--cyan);
+  color:var(--text);
+}
+
+/* ABOUT */
+
+.about-grid{
+  display:grid;
+  grid-template-columns:0.4fr 1fr;
+  gap:56px;
+  align-items:center;
+}
+
+.about-avatar{
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  background:var(--gradient);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:52px;
+  font-weight:700;
+  color:#05060A;
+}
+
+.about-text p{
+  margin-top:18px;
+  font-size:15.5px;
+  line-height:1.7;
+  color:var(--text-dim);
+  max-width:560px;
+}
+
+/* CONTACT */
+
+.contact{
+  border-top:1px solid var(--border);
+}
+
+.contact-inner{
+  text-align:center;
+  max-width:640px;
+}
+
+.contact-inner .eyebrow{
+  display:flex;
+  justify-content:center;
+}
+
+.contact-sub{
+  margin-top:18px;
+  font-size:15.5px;
+  color:var(--text-dim);
+}
+
+.contact-actions{
+  margin-top:34px;
+  display:flex;
+  gap:16px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+/* FOOTER */
+
+.footer{
+  border-top:1px solid var(--border);
+  padding:32px 0;
+}
+
+.footer-inner{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  font-size:13px;
+  color:var(--text-faint);
+}
+
+.footer-links{
+  display:flex;
+  gap:20px;
+}
+
+.footer-links a{
+  color:var(--text-faint);
+  transition:color .2s ease;
+}
+
+.footer-links a:hover{
+  color:var(--cyan);
+}
+
+/* RESPONSIVE */
+
+@media (max-width:900px){
+
+  .hero-inner{
+    grid-template-columns:1fr;
+    gap:44px;
+    padding-top:40px;
+  }
+
+  .nav-links{
+    position:fixed;
+    top:var(--nav-h);
+    left:0;
+    right:0;
+    bottom:0;
+    background:rgba(10,12,16,0.98);
+    flex-direction:column;
+    justify-content:center;
+    gap:28px;
+    transform:translateY(-12px);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+
+  .nav-links.open{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+
+  .nav-links a{
+    font-size:20px;
+  }
+
+  .nav-toggle{
+    display:flex;
+  }
+
+  .process-grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .process-grid::before{
+    display:none;
+  }
+
+  .about-grid{
+    grid-template-columns:1fr;
+    text-align:center;
+  }
+
+  .about-avatar{
+    margin:0 auto;
+  }
+
+  .about-text p{
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  section{
+    padding:76px 0;
+  }
+}
+
+@media (max-width:520px){
+
+  .process-grid{
+    grid-template-columns:1fr;
+  }
+
+  .section-inner{
+    padding:0 22px;
+  }
+
+  .hero-inner{
+    padding:40px 22px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+
+  *{
+    transition:none !important;
+    animation:none !important;
+  }
+
+  .reveal{
+    opacity:1;
+    transform:none;
+  }
+
+  .avg-line{
+    opacity:0.6;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="nav" id="nav">
+
+  <div class="nav-inner">
+
+    <a href="#hero" class="logo">
+      <img src="assets/Logo/logo.ico" alt="Zaid Logo">
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+
+      <a href="#work">Work</a>
+
+      <a href="#process">Process</a>
+
+      <a href="#about">About</a>
+
+      <a href="#contact" class="nav-cta">
+        Start a project
+      </a>
+
+    </nav>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+
+</header>
+
+<main>
+
+<!-- HERO -->
+
+<section class="hero" id="hero">
+
+  <div class="hero-inner">
+
+    <div class="hero-text reveal">
+
+      <span class="eyebrow">
+        Short-form retention editor
+      </span>
+
+      <h1 class="h1">
+        Edits that hold the retention curve, not just the hook.
+      </h1>
+
+      <p class="hero-sub">
+        I cut short-form video for coaches, creators, and business owners
+        who need viewers to keep watching past the first three seconds —
+        pacing, captions, and sound built around where people actually
+        drop off.
+      </p>
+
+      <div class="hero-actions">
+
+        <a href="#work" class="btn btn-primary">
+          See the work
+        </a>
+
+        <a href="#contact" class="btn btn-ghost">
+          Start a project
+        </a>
+
+      </div>
+
+    </div>
+
+    <div class="hero-chart reveal">
+
+      <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+
+          <linearGradient id="editGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3ED9FF"/>
+            <stop offset="100%" stop-color="#FF3E9A"/>
+          </linearGradient>
+
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+
+          </filter>
+
+        </defs>
+
+        <line x1="40" y1="20" x2="40" y2="230" class="axis-line"/>
+        <line x1="40" y1="230" x2="560" y2="230" class="axis-line"/>
+
+        <text x="30" y="24" class="axis-label" text-anchor="end">
+          100%
+        </text>
+
+        <text x="30" y="128" class="axis-label" text-anchor="end">
+          50%
+        </text>
+
+        <text x="30" y="234" class="axis-label" text-anchor="end">
+          0%
+        </text>
+
+        <text x="40" y="248" class="axis-label">
+          0s
+        </text>
+
+        <text x="213" y="248" class="axis-label" text-anchor="middle">
+          10s
+        </text>
+
+        <text x="387" y="248" class="axis-label" text-anchor="middle">
+          20s
+        </text>
+
+        <text x="556" y="248" class="axis-label" text-anchor="end">
+          30s
+        </text>
+
+        <path
+          class="avg-line"
+          d="M40,30 C120,90 160,110 220,130 C280,150 320,158 380,168 C440,178 500,185 560,190"
+          fill="none"
+        />
+
+        <path
+          class="edit-line"
+          filter="url(#glow)"
+          d="M40,30 C90,45 110,50 130,55 C160,60 180,50 200,45 C260,55 300,60 340,58 C380,62 420,55 460,50 C500,58 530,65 560,70"
+          fill="none"
+        />
+
+        <circle class="hook-dot" cx="130" cy="55" r="4"/>
+        <circle class="hook-dot" cx="200" cy="45" r="4"/>
+        <circle class="hook-dot" cx="460" cy="50" r="4"/>
+
+        <text x="130" y="40" class="hook-label" text-anchor="middle">
+          Hook
+        </text>
+
+        <text x="200" y="30" class="hook-label" text-anchor="middle">
+          Re-hook
+        </text>
+
+        <text x="460" y="35" class="hook-label" text-anchor="middle">
+          Payoff
+        </text>
+
+      </svg>
+
+      <div class="chart-legend">
+
+        <span>
+          <i class="dot dot-avg"></i>
+          Average short-form retention
+        </span>
+
+        <span>
+          <i class="dot dot-edit"></i>
+          Retention after edit
+        </span>
+
+      </div>
+
+      <p class="chart-caption">
+        Illustrative pattern — the shape most edits are optimizing for,
+        not a real analytics screenshot.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- WORK -->
+
+<section class="work" id="work">
+
+  <div class="section-inner">
+
+    <span class="eyebrow reveal">
+      Selected work — practice edits
+    </span>
+
+    <h2 class="h2 reveal">
+      Five edits, five different hooks.
+    </h2>
+
+    <div class="work-grid">
+
+      <article class="project-card reveal">
+
+        <div class="project-media">
+
+          <video
+            class="project-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          >
+            <source src="assets/Videos/32766.mp4" type="video/mp4">
+          </video>
+
+          <div class="media-fallback">
+            <span class="play-icon">▶</span>
+            <span class="fallback-label">
+              Video loading...
+            </span>
+          </div>
+
+        </div>
+
+        <div class="project-info">
+
+          <span class="tag">
+            Podcast
+          </span>
+
+          <h3>
+            Watches Showcase
+          </h3>
+
+          <p>
+           added Pacing , Captions , Hook , Cutting , Effect , Sfx , Bg-music , B-rolls .
+          </p>
+
+          <div class="project-tags">
+            <span>Hook rewrite</span>
+            <span>Captions</span>
+            <span>Pacing</span>
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <article class="project-card reveal">
+
+        <div class="project-media">
+
+          <video
+            class="project-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="assets/Thumbnail/Video-2.jpg"
+          >
+            <source src="assets/Videos/32769.mp4" type="video/mp4">
+          </video>
+
+          <div class="media-fallback">
+            <span class="play-icon">▶</span>
+            <span class="fallback-label">
+              Video loading...
+            </span>
+          </div>
+
+        </div>
+
+        <div class="project-info">
+
+          <span class="tag">
+            Podcast
+          </span>
+
+          <h3>
+            Motivitional Talks 
+          </h3>
+
+          <p>
+            added Pacing , Captions , Hook , Cutting , Effect , Sfx , Bg-music , B-rolls .
+          </p>
+
+          <div class="project-tags">
+            <span>Hook rewrite</span>
+            <span>Re-sequencing</span>
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <article class="project-card reveal">
+
+        <div class="project-media">
+
+          <video
+            class="project-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="assets/Thumbnail/Video-3.jpg"
+          >
+            <source src="assets/Videos/32768.mp4" type="video/mp4">
+          </video>
+
+          <div class="media-fallback">
+            <span class="play-icon">▶</span>
+            <span class="fallback-label">
+              Video loading...
+            </span>
+          </div>
+
+        </div>
+
+        <div class="project-info">
+
+          <span class="tag">
+            Podcast
+          </span>
+
+          <h3>
+            Sacrifices For Life
+          </h3>
+
+          <p>
+            added Pacing , Captions , Hook , Cutting , Effect , Sfx , Bg-music , B-rolls .
+          </p>
+
+          <div class="project-tags">
+            <span>Pattern interrupts</span>
+            <span>Captions</span>
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <article class="project-card reveal">
+
+        <div class="project-media">
+
+          <video
+            class="project-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          >
+            <source src="assets/Videos/32767.mp4" type="video/mp4">
+          </video>
+
+          <div class="media-fallback">
+            <span class="play-icon">▶</span>
+            <span class="fallback-label">
+              Video loading...
+            </span>
+          </div>
+
+        </div>
+
+        <div class="project-info">
+
+          <span class="tag">
+            Podcast
+          </span>
+
+          <h3>
+            Social-Media Tips
+          </h3>
+
+          <p>
+            added Pacing , Captions , Hook , Cutting , Effect , Sfx , Bg-music , B-rolls .
+          </p>
+
+          <div class="project-tags">
+            <span>B-roll timing</span>
+            <span>Sound design</span>
+          </div>
+
+        </div>
+
+      </article>
+
+
+      <article class="project-card reveal">
+
+        <div class="project-media">
+
+          <video
+            class="project-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          >
+            <source src="assets/Videos/32770.mp4" type="video/mp4">
+          </video>
+
+          <div class="media-fallback">
+            <span class="play-icon">▶</span>
+            <span class="fallback-label">
+              Video loading...
+            </span>
+          </div>
+
+        </div>
+
+        <div class="project-info">
+
+          <span class="tag">
+            Podcast
+          </span>
+
+          <h3>
+            Content Creation Strategy
+          </h3>
+
+          <p>
+           added Pacing , Captions , Hook , Cutting , Effect , Sfx , Bg-music , B-rolls .
+          </p>
+
+          <div class="project-tags">
+            <span>Pacing</span>
+            <span>Sound design</span>
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- PROCESS -->
+
+<section class="process" id="process">
+
+  <div class="section-inner">
+
+    <span class="eyebrow reveal">
+      How it gets made
+    </span>
+
+    <h2 class="h2 reveal">
+      Five steps, same process every time.
+    </h2>
+
+    <div class="process-grid">
+
+      <div class="process-step reveal">
+        <span class="step-num">01</span>
+        <h3>Hook the first 3 seconds</h3>
+        <p>
+          Lead with the line that stops the scroll, not the intro.
+        </p>
+      </div>
+
+      <div class="process-step reveal">
+        <span class="step-num">02</span>
+        <h3>Cut the dead air</h3>
+        <p>
+          Remove pauses and filler, add pattern-breaks so pacing
+          never flatlines.
+        </p>
+      </div>
+
+      <div class="process-step reveal">
+        <span class="step-num">03</span>
+        <h3>Caption for sound-off</h3>
+        <p>
+          Style captions so the message lands with the volume down.
+        </p>
+      </div>
+
+      <div class="process-step reveal">
+        <span class="step-num">04</span>
+        <h3>Sound design</h3>
+        <p>
+          Layer SFX and music timed to the cuts, not just placed
+          under the clip.
+        </p>
+      </div>
+
+      <div class="process-step reveal">
+        <span class="step-num">05</span>
+        <h3>Export per platform</h3>
+        <p>
+          Format and compress separately for Reels, TikTok, and Shorts.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- TOOLKIT -->
+
+<section class="toolkit" id="toolkit">
+
+  <div class="section-inner">
+
+    <span class="eyebrow reveal">
+      Toolkit
+    </span>
+
+    <div class="chip-row reveal">
+
+      <span class="chip">CapCut Pro</span>
+      <span class="chip">Caption timing</span>
+      <span class="chip">Sound design</span>
+      <span class="chip">Pattern interrupts</span>
+      <span class="chip">Multi-platform export</span>
+      <span class="chip">B-roll sourcing</span>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ABOUT -->
+
+<section class="about" id="about">
+
+  <div class="section-inner about-grid">
+
+    <div class="about-avatar reveal">
+      <span>Z</span>
+    </div>
+
+    <div class="about-text reveal">
+
+      <span class="eyebrow">
+        About
+      </span>
+
+      <h2 class="h2">
+        Based in Karachi, working with clients wherever they are.
+      </h2>
+
+      <p>
+        I'm Zaid. I edit short-form video full time — mostly for
+        coaches, creators, and small businesses who need their
+        content to actually hold attention, not just look polished.
+        Every edit here is built around the same question: where
+        does the viewer usually leave, and what stops them.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- CONTACT -->
+
+<section class="contact" id="contact">
+
+  <div class="section-inner contact-inner reveal">
+
+    <span class="eyebrow">
+      Start a project
+    </span>
+
+    <h2 class="h2">
+      Ready to keep more of your audience watching?
+    </h2>
+
+    <p class="contact-sub">
+      Send over a few raw clips and I'll tell you exactly where
+      I'd cut for retention.
+    </p>
+
+    <div class="contact-actions">
+
+      <a
+        href="https://www.instagram.com/hooked_clips_studio?igsi=a3htMTNvYjRsY2g5"
+        class="btn btn-primary"
+        target="_blank"
+        rel="noopener"
+      >
+        Message on Instagram
+      </a>
+
+      <!-- CHANGE THE EMAIL BELOW -->
+      <a
+        href="https://mail.google.com/mail/?view=cm&fs=1&to=contact.hookedclips@gmail.com&su=Short-Form%20Video%20Editing%20Inquiry&body=Hi%20Hooked%20Clips%20Studio%2C%0A%0AI%27m%20interested%20in%20your%20short-form%20video%20editing%20services.%20I%27d%20like%20to%20discuss%20a%20potential%20project%20and%20learn%20more%20about%20your%20editing%20style%2C%20workflow%2C%20and%20pricing.%0A%0ALooking%20forward%20to%20hearing%20from%20you.%0A%0ABest%20regards%2C"
+        class="btn btn-ghost"
+        target="_blank"
+        rel="noopener"
+      >
+        Email instead
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+  <div class="section-inner footer-inner">
+
+    <span>
+      © 2026 Hooked-Clips-Studio — Short-form retention editing
+    </span>
+
+    <div class="footer-links">
+
+      <a href="https://www.instagram.com/hooked_clips_studio?igsi=a3htMTNvYjRsY2g5" target="_blank" rel="noopener" >
+        Instagram
+      </a>
+      <a href="https://wa.me/923023155464" target="_blank" rel="noopener" >
+        Whatsapp
+      </a>
+
+
+     
+
+    </div>
+
+  </div>
+
+</footer>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // -----------------------------
+  // Nav scroll state
+  // -----------------------------
+
+  const nav = document.getElementById('nav');
+
+  const onScroll = () => {
+
+    if (window.scrollY > 40) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+
+  };
+
+  window.addEventListener('scroll', onScroll, {
+    passive:true
+  });
+
+  onScroll();
+
+
+  // -----------------------------
+  // Mobile nav toggle
+  // -----------------------------
+
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+
+  navToggle.addEventListener('click', () => {
+
+    navLinks.classList.toggle('open');
+    navToggle.classList.toggle('active');
+
+  });
+
+  navLinks.querySelectorAll('a').forEach(a => {
+
+    a.addEventListener('click', () => {
+
+      navLinks.classList.remove('open');
+      navToggle.classList.remove('active');
+
+    });
+
+  });
+
+
+  // -----------------------------
+  // Reveal on scroll
+  // -----------------------------
+
+  const revealEls = document.querySelectorAll('.reveal');
+
+  const io = new IntersectionObserver((entries) => {
+
+    entries.forEach(entry => {
+
+      if (entry.isIntersecting) {
+
+        entry.target.classList.add('is-visible');
+
+        io.unobserve(entry.target);
+
+      }
+
+    });
+
+  }, {
+    threshold:0.15
+  });
+
+  revealEls.forEach(el => io.observe(el));
+
+
+  // -----------------------------
+  // Retention chart draw-in
+  // -----------------------------
+
+  const editLine = document.querySelector('.edit-line');
+  const avgLine = document.querySelector('.avg-line');
+
+  if (editLine) {
+
+    const len = editLine.getTotalLength();
+
+    editLine.style.strokeDasharray = len;
+    editLine.style.strokeDashoffset = len;
+    editLine.style.transition = 'stroke-dashoffset 1.8s ease';
+
+  }
+
+  const chartEl = document.querySelector('.hero-chart');
+
+  if (chartEl) {
+
+    const chartObserver = new IntersectionObserver((entries) => {
+
+      entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+
+          requestAnimationFrame(() => {
+
+            if (editLine) {
+              editLine.style.strokeDashoffset = '0';
+            }
+
+            if (avgLine) {
+              avgLine.style.opacity = '0.6';
+            }
+
+          });
+
+          chartObserver.unobserve(entry.target);
+
+        }
+
+      });
+
+    }, {
+      threshold:0.3
+    });
+
+    chartObserver.observe(chartEl);
+
+  }
+
+
+  // -----------------------------
+  // Project video
+  // Hover-to-preview + tap-to-toggle
+  // -----------------------------
+
+  document.querySelectorAll('.project-card').forEach(card => {
+
+    const video = card.querySelector('.project-video');
+    const media = card.querySelector('.project-media');
+
+    if (!video) return;
+
+    video.addEventListener(
+      'error',
+      () => media.classList.add('no-video'),
+      true
+    );
+
+    video.addEventListener('loadedmetadata', () => {
+
+      if (
+        video.duration === 0 ||
+        isNaN(video.duration)
+      ) {
+        media.classList.add('no-video');
+      }
+
+    });
+
+    card.addEventListener('mouseenter', () => {
+
+      video.play().catch(() => {});
+
+    });
+
+    card.addEventListener('mouseleave', () => {
+
+      video.pause();
+      video.currentTime = 0;
+      video.load();
+
+    });
+
+    card.addEventListener('click', () => {
+
+      if (video.paused) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+
+    });
+
+  });
+
+});
+</script>
+
+</body>
+</html>
+```
